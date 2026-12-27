@@ -29,22 +29,23 @@ const QUOTES = [
 {
   const box = document.getElementById('splash'), fill = document.getElementById('spfill'), bar = document.getElementById('spbar');
   const MIN = 2200, LIMIT = 15000, AWAY = 30 * 60000; // shortest time on screen, safety limit, time away before it shows again
-  let ready = false, t0 = 0, left = 0, on = false;
+  let ready = false, t0 = 0, left = 0, on = false, stay = false;
   const next = () => {
     let i = Math.floor(Math.random() * QUOTES.length);
     try { const l = localStorage.getItem('hb-quote'); if (l !== null) i = (+l + 1) % QUOTES.length; localStorage.setItem('hb-quote', i); } catch {}
     return QUOTES[i] || QUOTES[0];
   };
-  const hide = () => { if (!on) return; on = false; box.classList.add('out'); setTimeout(() => { if (!on) box.hidden = true; }, 350); };
+  const hide = () => { if (!on) return; on = false; window.splashOn = false; window.splashGone?.(); box.classList.add('out'); setTimeout(() => { if (!on) box.hidden = true; }, 350); };
   const step = () => {
     if (!on) return;
     const ms = performance.now() - t0, p = Math.min(ms / MIN, ready ? 1 : .9); // holds at 90% until your log is open
     fill.style.width = p * 100 + '%'; bar.setAttribute('aria-valuenow', Math.round(p * 100));
     box.querySelectorAll('[data-at]').forEach(g => g.classList.toggle('in', p >= +g.dataset.at));
-    if (p >= 1 || ms > LIMIT) return setTimeout(hide, 250);
+    if (p >= 1 || ms > LIMIT) return stay || setTimeout(hide, 250);
     requestAnimationFrame(step);
   };
-  const show = () => { document.getElementById('spq').textContent = next(); box.hidden = false; box.classList.remove('out'); on = true; t0 = performance.now(); step(); };
+  const show = hold => { stay = hold === true; document.getElementById('spq').textContent = next(); box.hidden = false; box.classList.remove('out'); on = window.splashOn = true; t0 = performance.now(); step(); };
+  window.holdSplash = () => show(true); // stays until tapped, for looking at the design
   window.appReady = () => { ready = true; };
   box.onclick = () => { if (ready) hide(); }; // tap to skip
   document.addEventListener('visibilitychange', () => {
