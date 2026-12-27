@@ -30,6 +30,7 @@ Entries are saved on the device you use, not on GitHub, and don't sync between d
 |---|---|
 | `index.html` | Page and styles |
 | `app.js` | Screens and logic |
+| `splash.js` | Loading screen and its quotes |
 | `exercises.js` | Exercise list and diagrams |
 | `platform.js` | Saving, meal photo reading, settings |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | Installing and offline use |
