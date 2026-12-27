@@ -87,12 +87,9 @@ const sample = {
   }
 };
 
-/* ---------- settings: AI key, backup and restore ---------- */
-const box = document.createElement('dialog');
-box.id = 'setdlg';
-box.setAttribute('aria-label', 'Settings');
-box.innerHTML = `<div class="row sp"><h2 style="margin:0">Settings</h2><button id="setx">Close</button></div>
-<h3 style="margin:18px 0 6px">Meal photos</h3>
+/* ---------- settings window: AI key, backup and restore ---------- */
+const $ = i => document.getElementById(i), msg = t => { $('setmsg').textContent = t; };
+$('setmore').innerHTML = `<h3 style="margin:24px 0 6px">Meal photos</h3>
 <p class="mute">Photos are read by Google's Gemini AI using your own free key. Get one at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. On the free plan, Google can use what you send to improve its products, so keep faces and documents out of the shot.</p>
 <label style="margin-top:10px">AI key<input id="setkey" type="password" autocomplete="off" spellcheck="false"></label>
 <div class="row" style="margin-top:10px"><button class="go" id="setsave">Save key</button><button id="settest">Test key</button><button id="setclear">Remove key</button></div>
@@ -101,13 +98,9 @@ box.innerHTML = `<div class="row sp"><h2 style="margin:0">Settings</h2><button i
 <div class="row" style="margin-top:10px"><button id="setout">Download backup</button><button id="setin">Restore a backup</button></div>
 <input id="setfile" type="file" accept="application/json,.json" hidden aria-label="Backup file">
 <p id="setmsg" role="status" style="margin-top:14px;font-weight:600"></p>`;
-document.body.append(box);
-const $ = i => document.getElementById(i), msg = t => { $('setmsg').textContent = t; };
-function settings() { $('setkey').value = getKey(); msg(getKey() ? '' : 'No key saved yet.'); if (!box.open) box.showModal(); }
-const gear = document.createElement('button');
-gear.id = 'setopen'; gear.textContent = 'Settings'; gear.style.cssText = 'background:#333;color:#fff'; gear.onclick = settings;
-$('unit').after(gear);
-$('setx').onclick = () => box.close();
+const refresh = () => { $('setkey').value = getKey(); msg(getKey() ? '' : 'No AI key saved yet.'); };
+window.onSettings = refresh; // app.js opens the window
+function settings() { refresh(); if (!$('setdlg').open) $('setdlg').showModal(); }
 $('setsave').onclick = () => { const k = $('setkey').value.trim(); if (!k) return msg('Paste your key first.'); try { localStorage.setItem(KEY, k); msg('Key saved on this device.'); } catch { msg("This browser wouldn't save the key."); } };
 $('settest').onclick = async () => {
   const k = $('setkey').value.trim(); if (!k) return msg('Paste your key first.');
