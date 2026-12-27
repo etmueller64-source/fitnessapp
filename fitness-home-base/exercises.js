@@ -17,7 +17,9 @@ mshp|Machine shoulder press|Shoulders|stack|sohp|seated overhead
 lat|Lateral raise|Shoulders|db|latr|side raise side delt lat raise
 clat|Cable lateral raise|Shoulders|stack|latr|side raise side delt
 front|Front raise|Shoulders|db|front|front delt
-rear|Rear delt fly|Shoulders|db|rear|reverse fly rear raise
+rear|Dumbbell rear delts|Shoulders|db|rear|rear delt fly reverse fly bent over rear raise
+mrear|Machine rear delts|Shoulders|stack|mrear|rear delt fly reverse pec deck reverse fly
+crear|Cable rear delts|Shoulders|stack|crear|rear delt fly reverse fly crossover
 face|Face pull|Shoulders|stack|face|rope pull rear delt
 upr|Upright row|Shoulders|bar|upr|
 pull|Pull-up|Back|body|pull|pullup wide grip
@@ -134,6 +136,8 @@ sohp:42 66 -90 50 -80 0 90/42 66 -90 -84 -90 0 90:seat
 latr:f 54 82 84 88 90/f 54 6 0 88 90:
 front:46 54 -90 88 88 90 90/46 54 -90 2 -4 90 90:
 rear:36 52 -22 90 85 75 100/36 52 -22 -170 -160 75 100:
+mrear:44 66 -84 4 0 0 90/44 66 -84 168 172 0 90:stool,pad
+crear:44 54 -90 2 0 90 90/44 54 -90 172 178 90 90:c98,24
 face:42 54 -92 0 0 90 90/42 54 -92 172 -20 90 90:c98,14
 upr:f 54 100 100 88 90/f 54 -8 130 88 90:
 pull:50 56 -90 -90 -90 95 140/48 43 -88 18 -122 95 140:hbar
