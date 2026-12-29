@@ -417,7 +417,7 @@ let seen=today();const newDay=()=>{const t=today();if(!ready||t===seen)return;if
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)newDay()});setInterval(newDay,60000);
 
 /* ---------- boot ---------- */
-async function boot(h){if(V[tab()])view=tab();
+async function boot(h){await window.Account?.gate;if(V[tab()])view=tab();
   try{draft=tidy(JSON.parse(localStorage.getItem('hb-draft'))||null);su=JSON.parse(localStorage.getItem('hb-setup'))||null;if(su&&su.step==='n'&&su.n===5&&!su.days.length)su.n=1}catch{}
   const restore=h&&h.view;if(restore){view=V[h.view]?h.view:'progress';draft=tidy(h.draft)||draft;est=h.est||null;meal=h.meal||meal;su=h.su||su;if(su&&su.step==='n'&&su.n===5&&!su.days.length)su.n=1;stage=h.stage||'ask';day=h.day||day;T=h.T||T;if(h.demo){ready=true;const k=su,g=stage;h.demo==='setup'?A.startup('days'):A.demo();su=k;stage=g;ready=false}}
   const use=x=>window.claude?.use?window.claude.use(x).catch(()=>null):Promise.resolve(null);
@@ -426,7 +426,7 @@ async function boot(h){if(V[tab()])view=tab();
   try{const[d,u]=await Promise.all([use('db'),use('user')]);me=u&&await u.id();if(!d||!me){clearTimeout(tm);return off()}db=d;
     db.collection('data/users/'+me).onSnapshot(s=>{clearTimeout(tm);const m=new Map(s.docs.map(x=>[x.id,{...x.data(),id:x.id}]));for(const[k,v]of wait)v?m.set(k,v):m.delete(k);
       if(mode==='off')for(const[k,v]of(demo?mine:docs))if(!m.has(k)){m.set(k,v);wait.set(k,v)}
-      const first=!ready||mode!=='db';mode='db';ready=true;for(const k of wait.keys())flush(k);if(demo){mine=m;if(first)draw();return}docs=m;const f=document.activeElement;if(first||!f||!/INPUT|SELECT/.test(f.tagName))draw()},()=>{clearTimeout(tm);off()})}catch{clearTimeout(tm);off()}}
+      const first=!ready||mode!=='db';mode='db';ready=true;for(const k of wait.keys())flush(k);if(demo){mine=m;if(first)draw();return}docs=m;if(su&&!su.edit&&set().split){su=null;keepSu()}const f=document.activeElement;if(first||!f||!/INPUT|SELECT/.test(f.tagName))draw()},()=>{clearTimeout(tm);off()})}catch{clearTimeout(tm);off()}}
 window.claude?.hot?.snapshot?.(()=>({view,su,stage,draft,est,meal,day,T,demo}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }

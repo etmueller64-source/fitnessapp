@@ -1,5 +1,5 @@
 /* Newest version when online, last saved version when offline. */
-const CACHE = 'fitness-home-base', FILES = ['./', 'index.html', 'app.js', 'splash.js', 'exercises.js', 'platform.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'fitness-home-base', FILES = ['./', 'index.html', 'app.js', 'splash.js', 'exercises.js', 'supabase.js', 'account.js', 'platform.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
