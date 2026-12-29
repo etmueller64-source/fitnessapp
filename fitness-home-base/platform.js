@@ -117,7 +117,7 @@ const sample = {
   limits: async () => ({ images: {} }),
   async json(prompt, { images = [] } = {}) {
     const key = getKey();
-    if (!key) { settings(); throw fail('Add your free AI key first, then try again.'); }
+    if (!key) { window.openPanel('photos'); throw fail('Add your free AI key first, then try again.'); }
     const parts = [{ text: prompt }];
     for (const i of images) parts.push({ inlineData: { mimeType: i.type || 'image/jpeg', data: await b64(i) } });
     const seen = [];
@@ -143,7 +143,7 @@ const sample = {
     }
     console.warn('Meal reading failed', seen);
     const all = k => seen.every(x => x[1] === k), last = seen.at(-1);
-    if (last[1] === 401 || last[1] === 403 || /api key/i.test(last[2] || '')) throw fail("Google didn't accept your AI key. Open Settings and use Test key to check it.");
+    if (last[1] === 401 || last[1] === 403 || /api key/i.test(last[2] || '')) throw fail("Google didn't accept your AI key. Open Profile, then Meal AI, and use Test key to check it.");
     if (all('offline')) throw fail("Couldn't reach Google. Check your internet connection and try again.");
     if (all(429)) throw fail("You've used up Google's free requests for now. Try again later, or enter the numbers.");
     if (seen.some(x => [429, 500, 503, 'timeout'].includes(x[1]))) throw fail("Google's free service is overloaded right now. Try again in a few minutes, or enter the numbers.");
@@ -151,46 +151,57 @@ const sample = {
   }
 };
 
-/* ---------- settings window: AI key, backup and restore ---------- */
-const $ = i => document.getElementById(i), msg = t => { $('setmsg').textContent = t; };
-$('setmore').innerHTML = `${A ? '<div id="setacct"></div>' : ''}<h3 style="margin:24px 0 6px">Meal photos</h3>
-<p class="mute">Photos are read by Google's Gemini AI using your own free key. Get one at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. On the free plan, Google can use what you send to improve its products, so keep faces and documents out of the shot.</p>
-<label style="margin-top:10px">AI key<input id="setkey" type="password" autocomplete="off" spellcheck="false"></label>
-<div class="row" style="margin-top:10px"><button class="go" id="setsave">Save key</button><button id="settest">Test key</button><button id="setclear">Remove key</button></div>
-<h3 style="margin:24px 0 6px">Backup</h3>
-<p class="mute" id="setbk"></p>
-<div class="row" style="margin-top:10px"><button id="setout">Download backup</button><button id="setin">Restore a backup</button></div>
+/* ---------- the account, meal photo key and backup panels. app.js decides where each one shows ---------- */
+const P = {}; for (const k of ['account', 'photos', 'data']) { P[k] = document.createElement('div'); P[k].className = 'pn'; }
+const $ = i => Object.values(P).map(d => d.querySelector('#' + i)).find(Boolean) || document.getElementById(i);
+const msg = t => { $('setmsg').textContent = t; }, bmsg = t => { $('bkmsg').textContent = t; };
+P.photos.innerHTML = `<p>Take a photo of a meal and Google's Gemini AI estimates the calories, protein and carbs. It uses your own free key.</p>
+<p><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key from Google</a></p>
+<label>Gemini AI key<input id="setkey" type="password" autocomplete="off" spellcheck="false"></label>
+<div class="row"><button class="go" id="setsave">Save key</button><button id="settest">Test key</button><button id="setclear">Remove key</button></div>
+<p id="setmsg" role="status" style="font-weight:600"></p>
+<p class="mute">The key stays on this device. On the free plan, Google can use what you send to improve its products, so keep faces and documents out of the shot.</p>`;
+P.data.innerHTML = `<h3>Backup</h3><p class="mute" id="setbk"></p>
+<div class="row"><button id="setout">Download backup</button><button id="setin">Restore a backup</button></div>
 <input id="setfile" type="file" accept="application/json,.json" hidden aria-label="Backup file">
-<p id="setmsg" role="status" style="margin-top:14px;font-weight:600"></p>`;
-/* the account part of Settings */
+<p id="bkmsg" role="status" style="font-weight:600"></p>`;
+/* the account panel */
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function note(now) {
   if (!A || !$('acSay')) return;
   $('acSay').textContent = now || state || (waiting().length ? 'Saving to your account' : lastOk ? `Everything is saved to your account. Last checked at ${new Date(lastOk).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.` : '');
   $('acAgain').hidden = !A.isExpired();
 }
+let asking = false; // a sign-out or delete question is showing, so don't redraw over it
 function account(step) {
   $('setbk').textContent = me ? 'Your log is saved to your account and on this device. You can also download a copy.' : 'Everything you log is saved only on this device. Download a backup now and then, and use it to move to a new phone.';
   if (!A) return;
-  const n = waiting().length, row = b => `<div class="row" style="margin-top:10px">${b}</div>`;
-  $('setacct').innerHTML = '<h3 style="margin:24px 0 6px">Account</h3>' + (!me
+  asking = step === 'out' || step === 'del';
+  const n = waiting().length, row = b => `<div class="row">${b}</div>`;
+  P.account.innerHTML = (!me
     ? `<p class="mute">Sign in to keep your log when you change phones.</p>${row('<button class="go" data-ac="up">Create account</button><button data-ac="in">Sign in</button>')}`
     : step === 'out' ? `<p>${n ? `${n} ${n === 1 ? "change hasn't" : "changes haven't"} reached your account yet. Signing out now loses ${n === 1 ? 'it' : 'them'}.` : 'Your log stays in your account and is removed from this phone.'}</p>${row(`<button class="go" data-ac="outYes">${n ? 'Sign out anyway' : 'Sign out'}</button><button data-ac="">Cancel</button>`)}`
     : step === 'del' ? `<p>This permanently deletes your account and everything you have logged. It can't be undone.</p>${row('<button data-ac="delYes" style="background:var(--red);color:var(--dark)">Delete everything</button><button data-ac="">Cancel</button>')}`
     : `<p>Signed in as <b>${esc(me.email)}</b></p><p class="mute" id="acSay" role="status"></p>${row('<button class="go" id="acAgain" data-ac="in" hidden>Sign in again</button><button data-ac="out">Sign out</button><button class="x" data-ac="del">Delete account</button>')}`);
   note();
 }
-if (A) $('setacct').addEventListener('click', async e => {
+if (A) P.account.addEventListener('click', async e => {
   const b = e.target.closest('[data-ac]'); if (!b) return; const v = b.dataset.ac;
-  if (v === 'up' || v === 'in') { $('setdlg').close(); return A.open(v); }
+  if (v === 'up' || v === 'in') return A.open(v);
   if (v === 'outYes') { b.disabled = true; return A.signOut(); }
   if (v === 'delYes') { b.disabled = true; b.textContent = 'Deleting'; try { await A.remove(); } catch { account(); state = "Your account wasn't deleted. Check your connection and try again."; note(); } return; }
   if (v === 'out') await sync();
   account(v);
 });
-const refresh = () => { account(); $('setkey').value = getKey(); msg(getKey() ? '' : 'No AI key saved yet.'); };
-window.onSettings = refresh; // app.js opens the window
-function settings() { refresh(); if (!$('setdlg').open) $('setdlg').showModal(); }
+let showing = '';
+window.panel = {
+  has: [...(A ? [['account', 'Account', 'Account']] : []), ['photos', 'Meal AI', 'Meal photos'], ['data', 'Backup', 'Backup']], // name, tab, heading
+  mount(v, el) {
+    el.replaceChildren(P[v]); if (showing === v && !(v === 'account' && !asking)) return; showing = v;
+    account(); if (v === 'photos') { $('setkey').value = getKey(); msg(getKey() ? '' : 'No AI key saved yet.'); } if (v === 'data') bmsg('');
+  },
+  leave() { showing = ''; asking = false; }
+};
 $('setsave').onclick = () => { const k = $('setkey').value.trim(); if (!k) return msg('Paste your key first.'); try { localStorage.setItem(KEY, k); msg('Key saved on this device.'); } catch { msg("This browser wouldn't save the key."); } };
 $('settest').onclick = async () => {
   const k = $('setkey').value.trim(); if (!k) return msg('Paste your key first.');
@@ -207,7 +218,7 @@ $('setout').onclick = async () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'fitness-home-base', version: 1, docs: Object.fromEntries(docs) })], { type: 'application/json' }));
   a.download = `fitness-backup-${day}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  msg(`Backup made with ${docs.size} entries.`);
+  bmsg(`Backup made with ${docs.size} entries.`);
 };
 $('setin').onclick = () => $('setfile').click();
 $('setfile').onchange = async e => {
@@ -216,8 +227,8 @@ $('setfile').onchange = async e => {
     const j = JSON.parse(await f.text()), rows = Object.entries(j.docs || {}).filter(([, d]) => d && typeof d === 'object' && d.kind);
     if (j.app !== 'fitness-home-base' || !rows.length) throw 0;
     await loaded; await change(rows.map(([id, d]) => [id, { ...d, id }]));
-    msg(`Restored ${rows.length} entries. Reloading.`); setTimeout(() => location.reload(), 900);
-  } catch { msg("That file isn't a backup from this app. Nothing was changed."); }
+    bmsg(`Restored ${rows.length} entries. Reloading.`); setTimeout(() => location.reload(), 900);
+  } catch { bmsg("That file isn't a backup from this app. Nothing was changed."); }
 };
 
 window.claude = { use: async n => ({ db, user: { id: async () => 'me' }, sample })[n] || null };

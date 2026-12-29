@@ -18,11 +18,11 @@ Install it before you start logging: on iPhone, the Safari page and the installe
 
 ## Meal photos
 
-In the app, open **Settings** and paste a free Gemini key from https://aistudio.google.com/apikey. The key is stored only on that device. Never put a key in these files, because a public repository can be read by anyone.
+In the app, open **Profile > Meal AI** and paste a free Gemini key from https://aistudio.google.com/apikey. The key is stored only on that device. Never put a key in these files, because a public repository can be read by anyone.
 
 ## Your data
 
-Entries are saved on the device you use, not on GitHub, and don't sync between devices. **Settings > Download backup** saves a copy, and **Restore a backup** loads it on another device.
+Entries are saved on the device you use, not on GitHub, and don't sync between devices. **Profile > Settings > Download backup** saves a copy, and **Restore a backup** loads it on another device.
 
 ## Files
 
