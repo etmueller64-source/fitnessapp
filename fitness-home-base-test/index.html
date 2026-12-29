@@ -101,14 +101,9 @@ button.card[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shad
 .wt{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}.wt form{display:flex;gap:8px;flex:0 1 300px}.wt button{flex:none}
 #wk{position:fixed;z-index:5;inset:auto 0 0;display:grid;justify-items:center;padding:0 16px 16px;pointer-events:none}#wk button{pointer-events:auto;width:min(420px,100%);min-height:50px;box-shadow:0 4px 18px #000a}.haswk{padding-bottom:90px}
 @media(max-width:700px){#wk{background:#0e1010;border-top:1px solid var(--line);padding:8px 12px 2px;bottom:calc(56px + env(safe-area-inset-bottom,0px))}#wk button{width:100%;box-shadow:none}.haswk{padding-bottom:calc(136px + env(safe-area-inset-bottom,0px))}.haswk #toast{bottom:calc(128px + env(safe-area-inset-bottom,0px))}}
-/* phones: the top and bottom bars are part of a frame that never moves, and only the middle scrolls.
-   When the whole page scrolled, iOS put the bottom bars at different heights and faded the top. */
-@media(max-width:700px){html{height:100%;overflow:hidden}body,body.haswk,body.focus{position:fixed;top:0;left:0;width:100%;height:100vh;height:100dvh;padding:0;overflow:hidden;display:flex;flex-direction:column}
-header{position:static;flex:none}#note{flex:none}nav,#wk{position:absolute}
-main{flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(70px + env(safe-area-inset-bottom,0px));scroll-padding-top:16px}.haswk main{padding-bottom:calc(136px + env(safe-area-inset-bottom,0px))}.focus main{padding-bottom:0;scroll-padding-top:calc(80px + env(safe-area-inset-top,0px))}
-.focus header{position:static;padding:0}.focus header .in{height:0;min-height:0;overflow:visible}}
-/* opened from the home screen icon there is no browser bar, so use the full height of the screen */
-@media(max-width:700px) and (display-mode:standalone){body,body.haswk,body.focus{height:100vh}}
+/* opened from the home screen icon: iOS shortens the screen by the height of the clock area, and blurs the top,
+   when a page is too short to scroll. So every page is a little taller than the screen. */
+@media(max-width:700px) and (display-mode:standalone){body{min-height:calc(100vh + env(safe-area-inset-top,0px) + 1px)}}
 .band{color:#fff}.band.live{color:var(--dark)}.band.live button{background:var(--dark);color:#fff}.band .in{display:flex;gap:14px;align-items:center;justify-content:space-between;padding-block:12px}.band h3{font-size:26px}.band button{background:#fff;color:#141412;flex:none}
 .pgs{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}.pg{background:var(--panel);border-radius:12px;padding:12px 14px}.pg .top{display:flex;gap:10px;align-items:center}.pg h3{font-size:21px}.pg .now{flex:none;margin-left:auto;text-align:end;font-weight:600;white-space:nowrap}.pg .now b{font:700 28px/1 "Barlow Condensed","Arial Narrow",sans-serif}
 .chart .pl{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}.pg .chart .pl{stroke:var(--panel)}.pg .chart svg{height:auto}#dlg.wide{width:min(860px,calc(100vw - 24px))}

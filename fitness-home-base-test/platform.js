@@ -188,7 +188,7 @@ if (A) $('setacct').addEventListener('click', async e => {
   if (v === 'out') await sync();
   account(v);
 });
-const refresh = () => { account(); $('setkey').value = getKey(); msg(getKey() ? '' : 'No AI key saved yet.'); };
+const refresh = () => { account(); setTimeout(() => { let e = $('scr'); if (!e) { e = document.createElement('p'); e.id = 'scr'; e.className = 'mute'; e.style.marginTop = '20px'; $('setmore').append(e); } const b = document.createElement('div'); b.style.cssText = 'position:fixed;top:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);height:0'; document.body.append(b); const s = parseFloat(getComputedStyle(b).paddingTop); b.remove(); const n = Math.round(document.querySelector('nav').getBoundingClientRect().bottom); e.textContent = `Screen check: ${screen.height} high, ${innerHeight} used, ${Math.round(visualViewport.height)} visible, ${s} at top, bar ends at ${n}, ${navigator.standalone ? 'icon' : 'browser'}, ${(/OS ([0-9_]+)/.exec(navigator.userAgent) || [])[1] || 'not iOS'}`; }, 0); $('setkey').value = getKey(); msg(getKey() ? '' : 'No AI key saved yet.'); };
 window.onSettings = refresh; // app.js opens the window
 function settings() { refresh(); if (!$('setdlg').open) $('setdlg').showModal(); }
 $('setsave').onclick = () => { const k = $('setkey').value.trim(); if (!k) return msg('Paste your key first.'); try { localStorage.setItem(KEY, k); msg('Key saved on this device.'); } catch { msg("This browser wouldn't save the key."); } };
